@@ -18,6 +18,10 @@ let
   mesa32 = pkgsx86_64.pkgsi686Linux.mesa;
 
   initScript = writeShellScript "muvm-steam-init.sh" ''
+    # Workaround for etc overlay
+    /run/muvm-host/run/current-system/sw/bin/ln \
+      -snf /run/muvm-host/run/current-system /run/current-system
+
     ln -snf ${mesa} /run/opengl-driver
     ln -snf ${mesa32} /run/opengl-driver-32
     ln -s ${lib.getExe steam-run-free} /run/steam-run-free
