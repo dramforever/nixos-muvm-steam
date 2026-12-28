@@ -23,15 +23,42 @@ let
     ln -s ${lib.getExe steam-run-free} /run/steam-run-free
     echo 1 > /proc/sys/kernel/print-fatal-signals
     echo enable-shm=no > /run/pulse.conf
-    echo "Run steam with:"
-    echo "  PULSE_CLIENTCONFIG=/run/pulse.conf dbus-run-session /run/steam-run-free /path/to/steam"
-    echo
+  '';
+
+  runnerScript = writeShellScript "muvm-steam-run" ''
+    steam="$HOME/.local/share/Steam/steam.sh"
+    shell="$1"
+    shift
+
+    echo >&2
+
+    if [[ -x "$steam" ]]; then
+      echo "Existing steam installation detected at:" >&2
+      echo "  $steam" >&2
+      echo >&2
+    fi
+
+    if (( "$#" == 0 )) && [[ -x "$steam" ]]; then
+      PULSE_CLIENTCONFIG=/run/pulse.conf exec dbus-run-session /run/steam-run-free "$steam"
+    fi
+
+    echo "Run steam with:" >&2
+    echo "  PULSE_CLIENTCONFIG=/run/pulse.conf dbus-run-session /run/steam-run-free /path/to/steam" >&2
+    echo >&2
+
+    if (( "$#" == 0 )); then
+      exec -- "$shell"
+      # Fallback
+      exec "${lib.getExe bashInteractive}"
+    else
+      exec -- "$@"
+    fi
   '';
 in
 
 writeShellApplication {
   name = "muvm-steam-run-free";
   text = ''
-    ${lib.getExe muvm} -x ${initScript} "''${SHELL:-${lib.getExe bashInteractive}}"
+    exec ${lib.getExe muvm} -x ${initScript} -- ${runnerScript} "''${SHELL:-${lib.getExe bashInteractive}}" "$@"
   '';
 }

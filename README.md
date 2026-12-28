@@ -29,9 +29,17 @@ A wrapper script for the muvm+FEX stack to run Steam and Steam games on Asahi Li
   $ nix run --always-allow-substitutes
   ```
 
-  (The `--always-allow-substitutes` forces Nix to download `steam-run-free` even though it is ordinarily less efficient than building, to avoid having to run `x86_64-linux` builds.)
+  (The `--always-allow-substitutes` option forces Nix to download `steam-run-free` even though it is ordinarily less efficient than building, to avoid having to run `x86_64-linux` builds.)
 
 3. Follow the instructions inside to run Steam itself.
+4. On following runs, an existing Steam installation is automatically detected and run.
+
+You can also run other commands inside the muvm virtual machine by passing the command as additional arguments.
+For example, this starts a bash shell:
+
+```console
+$ nix run --always-allow-substitutes . bash
+```
 
 ## What's working and what's not
 
