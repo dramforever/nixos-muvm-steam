@@ -57,7 +57,7 @@ let
 in
 
 writeShellApplication {
-  name = "muvm-steam-run-free";
+  name = "muvm-steam";
   text = ''
     exec ${lib.getExe muvm} -x ${initScript} -- ${runnerScript} "''${SHELL:-${lib.getExe bashInteractive}}" "$@"
   '';
